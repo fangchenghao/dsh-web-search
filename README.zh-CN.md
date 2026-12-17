@@ -9,7 +9,7 @@
 
 <p align="center">
   <a href="https://www.npmjs.com/package/@fffangchenghao/dsh-web-search"><img src="https://img.shields.io/npm/v/@fffangchenghao/dsh-web-search.svg" alt="npm 版本"></a>
-  <img src="https://img.shields.io/badge/tests-754%20tests-brightgreen" alt="测试">
+  <img src="https://img.shields.io/badge/tests-758%20tests-brightgreen" alt="测试">
   <img src="https://img.shields.io/badge/engines-8%2C%20zero%20API%20key-brightgreen" alt="引擎">
   <img src="https://img.shields.io/badge/node-%3E%3D22.18-blue" alt="node">
   <img src="https://img.shields.io/badge/dsh-%3E%3D0.2.1--rc.2%20%3C0.3.0-blueviolet" alt="dsh">
@@ -18,7 +18,7 @@
 
 ## 为什么选这个
 
-- **不要 API key，八个引擎。** AnySearch、必应中国、DuckDuckGo HTML、必应国际、DuckDuckGo Lite、360 搜索直接抓取；Exa 走它的免密钥 MCP 通道加入主引擎，Firecrawl 的搜索 API 作为实测后的兜底。装好就能用。
+- **不要 API key，默认八个引擎。** AnySearch、必应中国、DuckDuckGo HTML、必应国际、DuckDuckGo Lite、360 搜索直接抓取；Exa 走它的免密钥 MCP 通道加入主引擎，Firecrawl 的搜索 API 作为实测后的兜底。装好就能用。
 - **官方发布事实优先。** PostgreSQL、Rust 和显式 npm 包查询会并行做一次窄查询；`Rust 1.90 发布说明` 的第 1 条是 Rust Blog 官方公告。查询上限 2.5 秒，失败就保留普通结果。
 - **arXiv 是一等科研源。** 显式包含 arXiv 的论文/综述查询会并行走 arXiv 自己的 API，用布尔词而不是松散关键词，所以「RAG survey」返回的是综述而不是偶然提及。arXiv 的 `/pdf/` 链接会改读 HTML 全文，不再被当成二进制拒绝；摘要页即使被命名为 `footer` 的站点外层包住，也能正常提取。
 - **尾部有预算，配额不粉饰。** 交互搜索在两个独立引擎返回后提前释放，拉丁文查询 5 秒、中文查询 3 秒封顶。Firecrawl 仍是兜底；需要稳定配额可以配 `firecrawlApiKey`，但免 key 的服务端配额不是客户端能修好的。
@@ -27,7 +27,7 @@
 - **公开测量，也公开输的地方。** 30 条中英查询对比记录可用性、延迟、独立域名、官方域名命中与每一条失败；对比对象是免 key Firecrawl 和匿名 Exa。这里 Exa 更快，本插件返回的独立域名更多；两条对比路径都未使用 key。方法和原始结果在 [docs/comparison.md](docs/comparison.md)；Exa 架构差异、中文 3 秒预算和 Rust 官方源见 [延迟与官方源](docs/latency-and-sources.md)。
 - **抓取会承认失败。** 二进制文档和「200 但正文为空」会被明确拒绝（`SEARCH_UNSUPPORTED`、`SEARCH_EMPTY`），而不是当噪音返回；arXiv 的 PDF 链接是有意保留的例外，会改读 HTML 全文；direct → tunnel → render → extract 四级阶梯共享 25 秒预算，预算不足就不再起新的一级。预算是「每次请求」而不是「插件启动时」，这点有回归测试守着。
 - **Windows 是一等宿主。** 纯 ESM，没有原生扩展或安装脚本；会自动读取 Windows 的 Internet 设置代理，完整测试套件也在 `windows-latest` CI 上跑通。安装见[Windows 小节](#windows)。
-- **57 个测试文件、754 个用例**，`lib/` 产物入库，声明了 `engines.dsh` / `engines.node`，[SECURITY.md](SECURITY.md) 逐项列出插件会碰的进程、主机和文件。
+- **57 个测试文件、758 个用例**，`lib/` 产物入库，声明了 `engines.dsh` / `engines.node`，[SECURITY.md](SECURITY.md) 逐项列出插件会碰的进程、主机和文件。
 - **双语文档。** 本文件和 [English README](README.md) 同步维护。
 
 ![排序基线参数扫描](https://raw.githubusercontent.com/fangchenghao/dsh-web-search/main/docs/images/bench.png)
@@ -41,10 +41,10 @@ DSH 插件生态里的「联网搜索」已经很挤。下面是一张 2026-10-2
 
 | | 本插件 | [dsh-free-search](https://github.com/DDDMUC/dsh-free-search) | [dsh-web-search-pro](https://github.com/anweat/dsh-web-search-pro) | [modsearch](https://github.com/liustack/modsearch) | [anysearch-dsh](https://github.com/anysearch-team/anysearch-dsh) |
 |---|---|---|---|---|---|---|
-| 免 key 路径 | 8 个引擎，全部免 key | ~30 个免费/付费引擎链 | 默认 5 个（seam、Exa、DDG、Bing、Jina） | Firecrawl + Keenable 免 key 默认 | 1 个 AnySearch 匿名 API |
+| 免 key 路径 | 默认 8 个引擎，可选 Parallel，全部免 key | ~30 个免费/付费引擎链 | 默认 5 个（seam、Exa、DDG、Bing、Jina） | Firecrawl + Keenable 免 key 默认 | 1 个 AnySearch 匿名 API |
 | 专门数据源 | 34 个（默认开 8 个） | 41 个 | 平台注册表，不是垂直源目录 | 网页 + X，无垂直源目录 | AnySearch 的垂直 API |
 | 面向模型的工具 | 1 个（`web_tools`，8 个 action）+ 4 个 MCP 工具 | ~10 个 | 2 个（`web_index` / `web_call`，20 个动作） | 原生搜索/抓取 + skill | 5 个 |
-| 测试 | 57 文件 / 754 用例，本地实测 | `package.json` 无测试脚本 | 774 单元 + 94 bench，自报 | 配了 Vitest，未公布数量 | 配了 Vitest，未公布数量 |
+| 测试 | 57 文件 / 758 用例，本地实测 | `package.json` 无测试脚本 | 774 单元 + 94 bench，自报 | 配了 Vitest，未公布数量 | 配了 Vitest，未公布数量 |
 | GitHub stars | 0 | 620 | 77 | 836 | 663 |
 | npm 近一月下载 | 1,087 | 52,436 | 6,420 | 43,151 | 9,251 |
 | npm 解包大小 | 1.2 MB | 0.70 MB | 3.05 MB | 0.51 MB | 0.27 MB |
@@ -54,7 +54,7 @@ DSH 插件生态里的「联网搜索」已经很挤。下面是一张 2026-10-2
 - **功能深度：中上。** `dsh-free-search` 引擎和垂直源更多；
   `dsh-web-search-pro` 的证据/排序管线和平台后端更深；`modsearch` 的跨宿主
   能力更强。
-- **工程质量与可验证性：接近第一梯队。** 754 个本地测试、可重放的排序基准、
+- **工程质量与可验证性：接近第一梯队。** 758 个本地测试、可重放的排序基准、
   明确的安全边界、只有 1 个运行时依赖，同时体积远小于 Playwright 重型方案。
 - **免 key + 官方源纠错：最强卖点。** Chrome、PostgreSQL、AI Act 的官方路径
   和 34 个垂直源，不是其他插件普遍具备的。
@@ -369,7 +369,7 @@ URL、摘要和能拿到的日期。兜底结果还会按平台域名过滤，�
 
 23. **引擎能不能用，可以直接测。**
     模型工具和设置页按钮都能拿一条短查询逐个问引擎，回报谁答了、多快、其余的为什么没答。它只做诊断：不写缓存、不触发冷却、不回退。
-    *技术补充：`engine_test` 可选参数 `engine` 和 `query`，测单个或全部八个（并发 3），返回每个引擎的 `ok`、`latencyMs`、`count`、`failureKind`、`code`、`status`、`reason`。设置页按钮走只监听本机的 `POST /api/dsh-web-search/engine-test` 桥，复用同一个 runner；非 POST、非回环地址和跨站来源都会被拒绝。宿主没有可注入的 `webServer` 时不注册，页面自然没有这个按钮。*
+    *技术补充：`engine_test` 可选参数 `engine` 和 `query`，测指定引擎或默认八个引擎（并发 3），返回每个引擎的 `ok`、`latencyMs`、`count`、`failureKind`、`code`、`status`、`reason`。设置页按钮走只监听本机的 `POST /api/dsh-web-search/engine-test` 桥，复用同一个 runner；非 POST、非回环地址和跨站来源都会被拒绝。宿主没有可注入的 `webServer` 时不注册，页面自然没有这个按钮。*
 
 24. **失败带类别，回退是策略。**
     以前「被墙」「额度用完」「暂时超时」都会触发同样的回退；现在每次主引擎失败都会分类，你可以决定哪几类才允许切备用引擎。回退被跳过或真的用了，结果里都会说明。
@@ -588,7 +588,7 @@ pnpm install
 
 | 控件 | 配置键 | 默认 | 人话 |
 | --- | --- | --- | --- |
-| 只查哪些引擎 | `hosts` | 空（全部） | 只让列出的引擎参与，逗号分隔，如 `anysearch, cn.bing` |
+| 只查哪些引擎 | `hosts` | 空（默认八个） | 用逗号分隔指定引擎，如 `anysearch, cn.bing`。加入 `parallel` 即可启用 Parallel Search MCP。 |
 | 等多久 | `wait` | `auto` | `auto` 按提问语言等；`all` 等全部；`fast` 谁先回用谁 |
 | 等待上限（毫秒） | `timeoutMs` | `15000` | 单个引擎最多等多久，最小 500 |
 | 代理（中转站） | `proxy` | 空（自动探测） | 如 `http://127.0.0.1:7890`；留空先读环境变量再读系统代理 |
@@ -598,6 +598,8 @@ pnpm install
 | 屏蔽网站 | `blockedDomains` | 空（不屏蔽） | 从网页搜索结果中排除指定域名及子域名，包括缓存命中、补充的官方来源，以及批量／高级网页搜索使用的 arXiv、软件包和 Chrome 快捷来源。这是结果过滤，不限制网络连接。 |
 | 安全搜索 | `safeSearch` | `off` | `off` 保持引擎默认；`moderate` / `strict` 会以 Bing `adlt`、DuckDuckGo `kp` 转发，其它引擎忽略 |
 | 哪些失败可回退 | `fallbackOn` | 六类全开 | 允许切备用引擎的失败类别：`quota`、`auth`、`bot-wall`、`transient`、`invalid-response`、`unknown`。留空表示任何失败都不回退；被跳过的回退会写进结果的 `note` |
+
+**免密钥试用 Parallel。** 在「只查哪些引擎」里填 `parallel` 就能单独使用。填 `anysearch, parallel` 则先用 AnySearch，在 `fallbackOn` 允许时由 Parallel 兜底。填写后会替换默认列表。只想测试、暂时不改设置，可以用 `{"action":"engine_test","engine":"parallel"}` 调用 `web_tools`。只有明确指定 Parallel 才会把查询发往 `search.parallel.ai`，匿名请求可能遇到限流。
 
 ### 结果与排序（7 个）
 

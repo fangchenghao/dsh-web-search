@@ -103,6 +103,8 @@ export declare function echoesQuery(payload: string, query: string): boolean;
  * @returns parsed sources in the served order; empty on drift.
  */
 export declare function parseFirecrawl(payload: string, baseUrl: string): Source[];
+/** Parallel mirrors its structured web_search result in a JSON text block. Read it only once. */
+export declare function parseParallelMcp(payload: string, baseUrl: string): Source[];
 /**
  * Parse an Exa MCP `web_search_exa` answer.
  *

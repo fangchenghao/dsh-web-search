@@ -18,7 +18,7 @@ import {
   runEngineTestValue,
 } from '../src/engine-test.ts';
 import type { EngineTestOutcome, EngineTestRegistryLike, EngineTestRunner } from '../src/engine-test.ts';
-import { HOSTS } from '../src/engines.ts';
+import { DEFAULT_HOSTS } from '../src/engines.ts';
 import type { EngineFailure } from '../src/types.ts';
 
 /** A successful outcome with one source. */
@@ -89,7 +89,7 @@ test('the default probe is used when the caller offers no query, and one engine 
   assert.deepEqual(value.results.map((row) => row.engine), ['exa']);
 });
 
-test('without an engine the definition walks the full catalogue in order', async () => {
+test('without an engine the definition only probes the default engines', async () => {
   const seen: string[] = [];
   const runner: EngineTestRunner = async (engine) => {
     seen.push(engine);
@@ -97,8 +97,11 @@ test('without an engine the definition walks the full catalogue in order', async
   };
   const definition = createEngineTestDefinition(ENGINE_TEST_TOOL_NAME, runner);
   const value = await definition.execute({}, {});
-  assert.deepEqual(seen, HOSTS.map((host) => host.id));
-  assert.equal(value.ok, HOSTS.length);
+  assert.deepEqual(seen, DEFAULT_HOSTS.map((host) => host.id));
+  assert.equal(value.ok, DEFAULT_HOSTS.length);
+  assert.ok(!seen.includes('parallel'));
+  await definition.execute({ engine: 'parallel' }, {});
+  assert.equal(seen.at(-1), 'parallel');
 });
 
 test('an unknown engine is rejected before any request', async () => {

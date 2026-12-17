@@ -11,7 +11,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { runEngineTestValue } from './engine-test.ts';
 import type { EngineTestRunner } from './engine-test.ts';
-import { HOSTS } from './engines.ts';
+import { DEFAULT_HOSTS, HOSTS } from './engines.ts';
 import type { InjectableHost, PluginManagerLike, ServiceContext } from './inject.ts';
 
 /** Route prefix the client fetches; kept stable for the shipped settings page. */
@@ -344,7 +344,7 @@ export function registerEngineTestBridge(
             try {
               const parsed = parseBody(body);
               const query = parsed.query ?? 'DeepSeek Harness';
-              const engines = parsed.engine === undefined ? HOSTS.map((host) => host.id) : [parsed.engine];
+              const engines = parsed.engine === undefined ? DEFAULT_HOSTS.map((host) => host.id) : [parsed.engine];
               const result = await runEngineTestValue(runTest, engines, query);
               writeJson(response, 200, { ok: true, value: result });
             } catch (error) {

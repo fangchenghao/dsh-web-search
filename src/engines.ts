@@ -12,11 +12,13 @@
  * @module @fangchenghao/dsh-web-search/engines
  */
 import type { EngineAnswer, EngineFailure, FailureKind, HostSpec, RankOptions, Region, SafeSearch, SearchOptions, SearchOutcome, Source, TimeRange, WaitPolicy } from './types.ts';
+import { randomUUID } from 'node:crypto';
+import { createRequire } from 'node:module';
 import { FAILURE_KINDS } from './types.ts';
 import { SearchError, classifyFailure } from './errors.ts';
 import { filterByTimeRange, preferWindow } from './freshness.ts';
 import { resolveProxy } from './proxy.ts';
-import { parseAnySearch, parseBing, parseDdgHtml, parseDdgLite, parseExaMcp, parseFirecrawl, parseSo } from './parsers.ts';
+import { parseAnySearch, parseBing, parseDdgHtml, parseDdgLite, parseExaMcp, parseFirecrawl, parseParallelMcp, parseSo } from './parsers.ts';
 import { mergeRegions } from './rank.ts';
 import { filterRelevant } from './relevance.ts';
 import { cjkQueryVariants } from './variants.ts';
@@ -35,13 +37,13 @@ import type { KeyPool } from './keys.ts';
 const ANYSEARCH_MAX_RESULTS = 10;
 
 /**
- * Engines, in merge priority order.
+ * Default engines, in merge priority order.
  *
  * `region` decides which query language an engine leads (`both` leads either),
  * `weight` how many slots it takes per interleave round, and `tier` whether it
  * runs as a first choice or only when no primary answered.
  */
-export const HOSTS: readonly HostSpec[] = [
+export const DEFAULT_HOSTS: readonly HostSpec[] = [
   {
     id: 'anysearch',
     maxConcurrent: 3,
@@ -161,6 +163,40 @@ export const HOSTS: readonly HostSpec[] = [
     build: (query, timeRange) =>
       `https://lite.duckduckgo.com/lite/?q=${encodeURIComponent(query)}${ddgWindow(timeRange)}`,
     parse: parseDdgLite,
+  },
+];
+
+// The engine layer has no conversation id. Reuse one anonymous session for
+// this process, never a user or machine identifier.
+const parallelSession = randomUUID();
+const { version } = createRequire(import.meta.url)('../package.json');
+
+/** Full catalogue, including engines that require an explicit selection. */
+export const HOSTS: readonly HostSpec[] = [
+  ...DEFAULT_HOSTS,
+  {
+    id: 'parallel',
+    tier: 'fallback',
+    region: 'both',
+    maxConcurrent: 1,
+    method: 'POST',
+    skipEcho: true,
+    headers: {
+      accept: 'application/json, text/event-stream',
+      'user-agent': `dsh-web-search/${version} (+https://github.com/fangchenghao/dsh-web-search)`,
+    },
+    build: () => 'https://search.parallel.ai/mcp',
+    body: (query) =>
+      JSON.stringify({
+        jsonrpc: '2.0',
+        id: 1,
+        method: 'tools/call',
+        params: {
+          name: 'web_search',
+          arguments: { objective: query, search_queries: [query], session_id: parallelSession },
+        },
+      }),
+    parse: parseParallelMcp,
   },
 ];
 
@@ -593,7 +629,8 @@ export async function search(query: string, signal: AbortSignal | undefined, opt
   const anysearchDomain = (options.anysearchDomain ?? '').trim();
 
   const allow = options.hostIds !== undefined && options.hostIds.length > 0 ? new Set(options.hostIds) : undefined;
-  const hosts = HOSTS.filter((host) => allow === undefined || allow.has(host.id))
+  const selected = allow === undefined ? DEFAULT_HOSTS : HOSTS.filter((host) => allow.has(host.id));
+  const hosts = selected
     .filter((host) => host.viaProxy !== true || proxy !== undefined)
     .map((host) =>
       resolveHost(host, {

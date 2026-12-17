@@ -111,7 +111,7 @@ export type ConfigInput = {
 };
 /** Configuration normalised for the engine layer. */
 export interface ResolvedConfig {
-    /** Engine ids to allow, or `undefined` for all of them. */
+    /** Engine ids to allow, or `undefined` for the default engines. */
     hostIds: string[] | undefined;
     /** Per-engine deadline. */
     timeoutMs: number;

@@ -34,6 +34,23 @@ content-type: application/json      (JSON POST engines only)
   three characters (`echoesQuery`) or it is treated as a rate-limit page. JSON
   engines set `skipEcho` because their envelope validates itself.
 
+## `parallel` (opt-in)
+
+Select `hosts: [parallel]` to use Parallel alone or `hosts: [anysearch, parallel]`
+to use it as a fallback for either language. An empty list and an untargeted
+`engine_test` use only `DEFAULT_HOSTS`. Anonymous access has a shared quota,
+so the engine allows one request at a time per process.
+
+The engine posts a `tools/call` for `web_search` to `https://search.parallel.ai/mcp`.
+It sends the query as `objective` and the sole entry in `search_queries`, plus a
+random session ID. It overrides the browser user agent with the plugin name,
+version and repository URL. Requests go direct first and can retry via the
+configured proxy.
+
+`parseParallelMcp` reads JSON or SSE, preferring `structuredContent.results`
+over the copy in a text block. It keeps HTTP(S) links, titles, the first
+non-empty excerpt and publication dates for local time filtering.
+
 ## `anysearch` — anonymous JSON API
 
 | | |
