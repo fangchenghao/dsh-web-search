@@ -13,7 +13,7 @@
  */
 import type { EngineFailure, FailureKind, Source } from './types.ts';
 import { wrapUntrustedContent } from './untrusted.ts';
-import { HOSTS } from './engines.ts';
+import { DEFAULT_HOSTS, HOSTS } from './engines.ts';
 import type { ToolContent, ToolJsonSchema } from './domain-tool.ts';
 
 /** The name this tool prefers. */
@@ -137,7 +137,7 @@ function parameterSchema(): ToolJsonSchema {
     properties: {
       engine: {
         type: 'string',
-        description: `Optional engine id to test alone, e.g. anysearch, exa, or ddg-html. Omit to test all ${HOSTS.length} engines.`,
+        description: `Optional engine id to test alone, e.g. anysearch, exa, or parallel. Omit to test the ${DEFAULT_HOSTS.length} default engines.`,
       },
       query: {
         type: 'string',
@@ -309,7 +309,7 @@ export function createEngineTestDefinition(name: string, runTest: EngineTestRunn
     isConcurrencySafe: () => true,
     async execute(args, exec) {
       const parsed = parseArgs(args);
-      const engines = parsed.engine === undefined ? HOSTS.map((host) => host.id) : [parsed.engine];
+      const engines = parsed.engine === undefined ? DEFAULT_HOSTS.map((host) => host.id) : [parsed.engine];
       return runEngineTestValue(runTest, engines, parsed.query, exec.signal);
     },
   };

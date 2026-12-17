@@ -40,8 +40,8 @@ touch the network; `proxy` never parses a result page.
 3. **Search.** `search(query, signal, options)` in `src/engines.ts`:
    - resolve the proxy (`useProxy: false` forces direct; otherwise
      `resolveProxy(config.proxy)`);
-   - filter `HOSTS` by `hostIds`, and drop `viaProxy` engines when no proxy is
-     available;
+   - use `DEFAULT_HOSTS` unless `hostIds` selects engines from the full `HOSTS`
+     catalogue, then drop `viaProxy` engines when no proxy is available;
    - split engines into usable / cooling, but never end up with zero engines —
      if everything is cooling, everything is used;
    - compute the leading region from the query script (`global` for ASCII, `cn`

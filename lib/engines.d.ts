@@ -15,12 +15,14 @@ import type { EngineAnswer, EngineFailure, FailureKind, HostSpec, RankOptions, R
 import type { SearchCache } from './cache.ts';
 import type { EngineHealth } from './health.ts';
 /**
- * Engines, in merge priority order.
+ * Default engines, in merge priority order.
  *
  * `region` decides which query language an engine leads (`both` leads either),
  * `weight` how many slots it takes per interleave round, and `tier` whether it
  * runs as a first choice or only when no primary answered.
  */
+export declare const DEFAULT_HOSTS: readonly HostSpec[];
+/** Full catalogue, including engines that require an explicit selection. */
 export declare const HOSTS: readonly HostSpec[];
 /**
  * Whether a tier may release before its soft deadline.

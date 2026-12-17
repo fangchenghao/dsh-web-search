@@ -29,6 +29,7 @@ Outbound TCP/HTTPS only, plus one local system query described below.
 | `html.duckduckgo.com` | key-free HTML search |
 | `www.so.com` | key-free HTML search, fallback tier, usually bot-walled |
 | `mcp.exa.ai` | key-free semantic search (anonymous MCP endpoint), primary tier |
+| `search.parallel.ai` | opt-in Parallel Search MCP, only when `parallel` is listed in `hosts` or named in `engine_test`. Sends the query and a random process-scoped session ID for anonymous rate limiting. The user agent identifies this repository and package version. No API key is sent. |
 | `api.firecrawl.dev` | key-free search API, fallback tier |
 | `api.github.com`, `registry.npmjs.org`, `pypi.org`, `export.arxiv.org`, `*.wikipedia.org`, `hn.algolia.com`, `api.stackexchange.com`, `crates.io` | the eight default `domain_search` sources |
 | `gitlab.com`, `codeberg.org`, `hub.docker.com`, `search.maven.org`, `azuresearch-usnc.nuget.org`, `rubygems.org`, `packagist.org`, `pub.dev`, `huggingface.co`, `open-vsx.org`, `registry.terraform.io`, `api.wordpress.org`, `plugins.jetbrains.com`, `api.openalex.org`, `api.crossref.org`, `www.ebi.ac.uk`, `rest.uniprot.org`, `clinicaltrials.gov`, `services.nvd.nist.gov`, `api.coingecko.com`, `archive.org`, `www.wikidata.org`, `nominatim.openstreetmap.org` | the 26 opt-in `domain_search` sources; contacted only when named in `sources` or `domainSources` |
