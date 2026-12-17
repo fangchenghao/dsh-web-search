@@ -146,3 +146,26 @@ test('Parallel only runs for an explicit selection and an allowed fallback', asy
   assert.equal(calls.at(-1), PARALLEL);
   assert.equal(outcome.failureDetails.at(-1)?.code, 'SEARCH_THROTTLED');
 });
+
+test('Parallel recovers a throttled AnySearch query and stays idle on success', async (t) => {
+  const primary = await readFile(new URL('./fixtures/anysearch.json', import.meta.url), 'utf8');
+  const fallback = await fixture('parallel-mcp.json');
+  const calls: string[] = [];
+  let throttled = false;
+  t.mock.method(globalThis, 'fetch', async (url: string) => {
+    calls.push(new URL(url).hostname);
+    if (url === PARALLEL) return Response.json(JSON.parse(fallback));
+    return throttled ? new Response('', { status: 429 }) : Response.json(JSON.parse(primary));
+  });
+  const options = { hostIds: ['anysearch', 'parallel'], limit: 8, useProxy: false };
+  const normal = await search('postgres logical replication', undefined, options);
+  assert.equal(normal.sources.length, 8);
+  assert.deepEqual(calls, ['api.anysearch.com']);
+
+  calls.length = 0;
+  throttled = true;
+  const recovered = await search('东数西算 八个国家枢纽节点 定位', undefined, options);
+  assert.deepEqual(calls, ['api.anysearch.com', 'search.parallel.ai']);
+  assert.equal(recovered.failureDetails[0]?.code, 'SEARCH_THROTTLED');
+  assert.ok(recovered.sources.some((source) => new URL(source.url).hostname === 'www.ndrc.gov.cn'));
+});
