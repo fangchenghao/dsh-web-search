@@ -1,14 +1,14 @@
-# DSH STORE compatibility evidence
+# DSH compatibility evidence
 
 Declaration in `package.json`:
 
 ```json
-"engines": { "node": ">=22.18.0", "dsh": ">=0.2.1-rc.2 <0.3.0" },
+"engines": { "node": ">=22.18.0", "dsh": ">=0.4.0-rc.2 <0.5.0" },
 "dsh": {
   "compatibility": {
-    "dshReleases": { "0.2.1-rc.2": "compatible" },
+    "dshReleases": { "0.4.0-rc.2": "compatible" },
     "dshOperations": {
-      "0.2.1-rc.2": {
+      "0.4.0-rc.2": {
         "install": "passed", "start": "passed",
         "uninstall": "passed", "rollback": "passed"
       }
@@ -17,68 +17,66 @@ Declaration in `package.json`:
 }
 ```
 
-Only `0.2.1-rc.2` is declared, because that is the version actually exercised.
-`0.2.1-rc.1` and `0.2.1-alpha.5` are **not** declared and remain `unknown`.
+Only `0.4.0-rc.2` is declared, because that is the version actually exercised.
+Earlier `0.2.1-rc.2` is no longer in the declared range; its compatibility was
+not re-tested against this release.
 
 ## Environment
 
-- macOS (arm64), DeepSeek Harness **0.2.1-rc.2** (`dsh --version`), Node 22.18+.
-- Runtime artifacts: `lib/` is committed to this repository (86 files, 956 KiB),
+- macOS (arm64), DeepSeek Harness **0.4.0-rc.2** (runtime `getVersion` and the
+  installed CLI both report `0.4.0-rc.2`), Electron 44.11.5 / Node 24.22.3.
+- Runtime artifacts: `lib/` is committed to this repository (88 files, 984 KiB),
   so the fixed commit's tree contains `lib/index.js` and `lib/index.d.ts`.
-- Disposable profile for the destructive steps: a fresh `DSH_HOME` created with
-  `mktemp -d`; the real `~/.dsh` was never written to. Bundled pnpm 11.28.5.
+- Disposable profiles were created under a temporary `DSH_HOME`; the real
+  `~/.dsh` was not written to. Bundled pnpm 11.28.5 was used through the
+  installed DSH CLI.
 - **Windows CI:** GitHub Actions `windows-latest`, Node 24. Install, typecheck,
-  the full test suite, build and the entry-point import all pass. Run:
-  https://github.com/fangchenghao/dsh-web-search/actions/runs/44274476452
-  (the matrix also runs on macOS and Ubuntu). This is a CI environment, not a
-  claim about every Windows terminal or proxy client.
+  the full test suite, build and the entry-point import all pass. The latest run
+  is linked from the README; the matrix also runs on macOS and Ubuntu. This is a
+  CI environment, not a claim about every Windows terminal or proxy client.
 
 ## install — passed
 
 ```sh
 export DSH_HOME=$(mktemp -d)/dsh-home
-dsh plugin --profile e2e add /path/to/dsh-web-search
+dsh plugin --profile e2e add link:/path/to/dsh-web-search
 dsh --profile e2e --dump-config | grep -n 'web-search-bing'
-# 362:- id: web-search-bing
+# 447:- id: web-search-bing
 node -e "import(process.env.DSH_HOME + '/profiles/e2e/node_modules/@fffangchenghao/dsh-web-search/lib/index.js').then(m => console.log(m.name, m.inject))"
 # dsh-web-search ["web"]
 ```
 
 The entry appears in the composed tree (`id: web-search-bing`, name
 `@fffangchenghao/dsh-web-search`), and the package's runtime entry resolves and
-exports `name`/`inject`/`Config`.
+exports `name`/`inject`/`Config`. DSH 0.4 accepts the declared `engines.dsh`
+range; the old `>=0.2.1-rc.2 <0.3.0` declaration was rejected by DSH 0.4.
 
 ## start — passed
 
-Two independent observations:
-
-1. **Real desktop profile, live host.** The plugin is mounted in the running
-   Harness 0.2.1-rc.2 instance. The host Inspect interface lists the live entry:
+1. **Real DSH 0.4 headless boot, disposable profile.** The plugin mounts and
+   `web_tools` is available after the optional `tools` service arrives. A model
+   call through `web_tools` with `action: "engine_test"` returned:
 
    ```
-   cordis_inspect_query remote Config listConfigs { name: "@fffangchenghao/dsh-web-search" }
-   → { entries: [{ id: "include:web-search-bing",
-                   patchId: "web-search-bing",
-                   name: "@fffangchenghao/dsh-web-search",
-                   status: "schema" }], total: 1 }
+   Engine test (DeepSeek Harness): 1 OK, 0 failed.
+   - anysearch: OK (3762ms, 1 result(s)) — DeepSeek Harness | Explore the limits of intelligence
    ```
 
-   `status: "schema"` means the entry is active; the current build projects a
-   29-field Config schema. Eight tools (`domain_search`, `search_many`,
-   `advanced_search`, `read_page`, `research`, `cache_search`, `platform_search`,
-   `engine_test`) and the
-   search/fetch providers are registered from the same mount; the GUI lists the
-   plugin as 运行中. This probe was retaken after a restart with the current
-   build; a live `advanced_search` window note and a fresh npm publish date were
-   observed through those tools, so the list is a live observation rather than a
-   projection.
+   With `searchProvider: bing` and `fetchProvider: http-proxy` selected in the
+   profile, `web_search` returned 8 sources, `web_fetch` fetched
+   `https://example.com/`, and `web_tools` actions `read_page`, `search_many`,
+   `advanced_search` and `research` all completed through DSH 0.4's real tool
+   registry and output-schema validation.
 
-2. **Disposable profile, composed tree.** `dsh --profile e2e --dump-config`
-   composes the full tree without error and contains the entry above.
+2. **Real DSH 0.4 web profile, disposable profile.** `dsh web --no-open --port 0`
+   served the browser UI. The Plugins page showed **Web Search v0.25.0** as
+   running, its Settings page rendered all configuration sections, and the
+   Settings **Test engines** button completed through the loopback bridge
+   (`5 / 8` engines OK on that run). The page was loaded and inspected in
+   headless Chrome with no plugin console errors.
 
-A full `dsh headless` boot inside the disposable profile was attempted but waits
-for model credentials that a throwaway `DSH_HOME` does not have; the live-host
-evidence above is the stronger observation and is why `start` is marked passed.
+3. **Composed tree.** `dsh --profile e2e --dump-config` contains the entry above
+   without error.
 
 ## uninstall — passed
 
@@ -93,16 +91,17 @@ dsh --profile e2e --dump-config | grep -c 'web-search-bing'
 Re-installing the same local path restores the identical composed tree:
 
 ```sh
-dsh plugin --profile e2e add /path/to/dsh-web-search
+dsh plugin --profile e2e add link:/path/to/dsh-web-search
 dsh --profile e2e --dump-config > after.yml
 diff before.yml after.yml   # no differences
 ```
 
 ## Limits of this evidence
 
-- Only one DSH version was exercised; the other two releases in the current
-  latest-three window stay undeclared (`unknown`) rather than being claimed.
-- The desktop start evidence is a real mount, but it is not a scripted
-  installation/rollback matrix on three operating systems.
-- `start` does not include an end-to-end model call; it covers host boot, plugin
-  mount, tool registration and Settings schema projection.
+- Only `0.4.0-rc.2` was exercised. Later 0.4.x releases and older 0.2/0.3 lines
+  are not claimed by this evidence.
+- The desktop start evidence is a real web-profile mount and browser check, but
+  it is not a scripted installation/rollback matrix on three operating systems.
+- `start` covers host boot, plugin mount, tool registration, settings rendering
+  and live engine tests; it does not assert every possible proxy or network
+  environment.

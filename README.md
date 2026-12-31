@@ -10,10 +10,10 @@
 
 <p align="center">
   <a href="https://www.npmjs.com/package/@fffangchenghao/dsh-web-search"><img src="https://img.shields.io/npm/v/@fffangchenghao/dsh-web-search.svg" alt="npm version"></a>
-  <img src="https://img.shields.io/badge/tests-754%20tests-brightgreen" alt="tests">
+  <img src="https://img.shields.io/badge/tests-756%20tests-brightgreen" alt="tests">
   <img src="https://img.shields.io/badge/engines-8%2C%20zero%20API%20key-brightgreen" alt="engines">
   <img src="https://img.shields.io/badge/node-%3E%3D22.18-blue" alt="node">
-  <img src="https://img.shields.io/badge/dsh-%3E%3D0.2.1--rc.2%20%3C0.3.0-blueviolet" alt="dsh">
+  <img src="https://img.shields.io/badge/dsh-%3E%3D0.4.0--rc.2%20%3C0.5.0-blueviolet" alt="dsh">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="license"></a>
 </p>
 
@@ -28,7 +28,8 @@
 - **Measured in public, including the losses.** A 30-query bilingual comparison records availability, latency, unique domains, official-domain presence and every failure against keyless Firecrawl and anonymous Exa. The follow-up documents the Exa architecture difference, the 3 s CJK budget and the Rust official-source lookup. Exa is faster here; this plugin returns more distinct domains. Both test arms were keyless. The method and raw results are in [docs/comparison.md](docs/comparison.md) and a [public gist](https://gist.github.com/fangchenghao/3db9838fa98928435c1c2df38202c373).
 - **Fetching admits failure.** Binary documents and empty 200 responses are rejected by name (`SEARCH_UNSUPPORTED`, `SEARCH_EMPTY`) instead of being returned as noise; arXiv PDF links are the deliberate exception and are read through the HTML full-text view; the direct → tunnel → render → extract ladder shares one 25 s budget and stops when there is no time left. The budget is per request — there is a regression test for exactly that.
 - **Windows is a first-class host.** Pure ESM, no native addon or install script; the system proxy is discovered from Windows Internet Settings, and the full suite runs on a `windows-latest` CI runner. See [Install on Windows](#windows).
-- **754 tests across 57 files**, a committed `lib/`, declared `engines.dsh` / `engines.node`, and a [SECURITY.md](SECURITY.md) that lists every process, host and file the plugin touches.
+- **Compatible with DSH 0.4.0-rc.2.** The plugin waits for the optional `tools` service through Cordis dynamic injection, so `web_tools` registers even when DSH activates the bundle before the tool registry; host `web_search`/`web_fetch` work once `searchProvider: bing` / `fetchProvider: http-proxy` are selected.
+- **756 tests across 58 files**, a committed `lib/`, declared `engines.dsh` / `engines.node`, and a [SECURITY.md](SECURITY.md) that lists every process, host and file the plugin touches.
 - **Bilingual documentation.** This README and [中文说明](README.zh-CN.md) are maintained side by side.
 
 ![Ranking baseline and parameter sweep](https://raw.githubusercontent.com/fangchenghao/dsh-web-search/main/docs/images/bench.png)
@@ -45,7 +46,7 @@ The web-search corner of the DSH plugin ecosystem is crowded. A dated snapshot
 | Key-free path | 8 engines, all key-free | ~30-engine free/paid chain | 5 defaults (seam, Exa, DDG, Bing, Jina) | Firecrawl + Keenable keyless defaults | 1 anonymous AnySearch API |
 | Dedicated vertical sources | 34 (8 on by default) | 41 | platform registry, not a vertical catalog | web + X, no vertical catalog | vertical API behind AnySearch |
 | Model-facing tools | 1 (`web_tools`, 8 actions) + 4 MCP tools | ~10 | 2 (`web_index` / `web_call`, 20 actions) | native search/fetch + skill | 5 |
-| Tests | 57 files / 754 cases, locally verified | no test script in `package.json` | 774 unit + 94 bench, self-reported | Vitest configured; count not published | Vitest configured; count not published |
+| Tests | 58 files / 756 cases, locally verified | no test script in `package.json` | 774 unit + 94 bench, self-reported | Vitest configured; count not published | Vitest configured; count not published |
 | GitHub stars | 0 | 620 | 77 | 836 | 663 |
 | npm downloads, last month | 1,087 | 52,436 | 6,420 | 43,151 | 9,251 |
 | npm unpacked size | 1.2 MB | 0.70 MB | 3.05 MB | 0.51 MB | 0.27 MB |
@@ -56,7 +57,7 @@ read is:
 - **Feature depth:** upper-middle. `dsh-free-search` has more engines and
   verticals; `dsh-web-search-pro` has a deeper evidence/ranking pipeline and far
   more platform backends; `modsearch` is the stronger cross-host bridge.
-- **Engineering and verification:** near the top. 754 local tests, a replayable
+- **Engineering and verification:** near the top. 756 local tests, a replayable
   ranking benchmark, declared security boundaries and one runtime dependency
   put it alongside the best-maintained entries, while remaining much smaller
   than the Playwright-heavy option.
@@ -476,7 +477,7 @@ it.
 
 ### What you need
 
-- A DeepSeek Harness profile with the `web` service (tested on 0.2.1-rc.2; the declared range is `>=0.2.1-rc.2 <0.3.0`, evidence in [docs/store-evidence.md](docs/store-evidence.md));
+- A DeepSeek Harness profile with the `web` service (tested on 0.4.0-rc.2; the declared range is `>=0.4.0-rc.2 <0.5.0`, evidence in [docs/store-evidence.md](docs/store-evidence.md));
 - Node 22.18 or newer (declared as `>=22.18.0`; the source uses Node's native TypeScript type stripping and CI runs Node 24);
 - Ordinary outbound network access. A tunnel is not required — you just get fewer engines without one.
 - Optional: to read pages whose body is built by JavaScript, install Playwright yourself (item 12 above); not installing it changes nothing else.

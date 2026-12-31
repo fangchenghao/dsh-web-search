@@ -108,10 +108,20 @@ export interface PluginContext {
   inject?: NonNullable<InjectableHost['inject']>;
 }
 
+/** Whether a value looks like a live tool registry. */
+function isToolRegistry(value: unknown): value is ToolRegistryLike {
+  return typeof value === 'object'
+    && value !== null
+    && typeof (value as { register?: unknown }).register === 'function';
+}
+
 /**
  * Read the optional tool registry without requiring it.
+ *
+ * DSH 0.4 can activate this plugin before the `tools` service is ready, so a
+ * missing registry here is not fatal: the caller defers through `ctx.inject`.
  * @param ctx - the plugin context.
- * @returns the registry, or `undefined` when this deployment has none.
+ * @returns the registry, or `undefined` when it is not available yet.
  */
 function readToolRegistry(ctx: PluginContext): ToolRegistryLike | undefined {
   let candidate: unknown;
@@ -123,10 +133,7 @@ function readToolRegistry(ctx: PluginContext): ToolRegistryLike | undefined {
   } catch {
     return undefined;
   }
-  if (typeof candidate !== 'object' || candidate === null) return undefined;
-  return typeof (candidate as { register?: unknown }).register === 'function'
-    ? (candidate as ToolRegistryLike)
-    : undefined;
+  return isToolRegistry(candidate) ? candidate : undefined;
 }
 
 /** Report a skipped tool registration without breaking plugin loading. */
@@ -393,9 +400,8 @@ export function apply(ctx: PluginContext, config: unknown = {}): void {
   // construction — a deployment without `ctx.tools` still loads this plugin and
   // keeps `web_search`; the registration path is the host's
   // `ToolRuntime.register(definition)`.
-  try {
-    const tools = readToolRegistry(ctx);
-    if (tools !== undefined) {
+  const registerOptionalTools = (tools: ToolRegistryLike): void => {
+    try {
       // In unified mode the eight definitions are built against a capture
       // registry, then exposed through one `web_tools` entry. Legacy mode keeps
       // the old names and their independent lifecycle.
@@ -676,9 +682,26 @@ export function apply(ctx: PluginContext, config: unknown = {}): void {
           }
         }
       }
+    } catch (error) {
+      warnTool(`optional tool registration skipped: ${error instanceof Error ? error.message : String(error)}`);
     }
-  } catch (error) {
-    warnTool(`optional tool registration skipped: ${error instanceof Error ? error.message : String(error)}`);
+  };
+
+  // DSH 0.4 may activate this row before the tools service is ready. Prefer a
+  // live registry now, otherwise wait for the optional service through Cordis's
+  // dynamic inject instead of silently dropping every model tool.
+  const directTools = readToolRegistry(ctx);
+  if (directTools !== undefined) {
+    registerOptionalTools(directTools);
+  } else if (typeof ctx.inject === 'function') {
+    try {
+      ctx.inject(['tools'], (services) => {
+        const candidate = (services as { tools?: unknown } | undefined)?.tools;
+        if (isToolRegistry(candidate)) registerOptionalTools(candidate);
+      });
+    } catch (error) {
+      warnTool(`optional tool registration skipped: ${error instanceof Error ? error.message : String(error)}`);
+    }
   }
 
   // A short prompt section explains the relationships the tool schemas cannot:

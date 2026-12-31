@@ -6,7 +6,7 @@ This note answers three questions from the public 30-query comparison:
 2. Can the AnySearch tail and the Chinese Rust miss be fixed?
 3. Does the fix require a vector database or a different retrieval model?
 
-> The latency figures below were recorded with 0.23.0. Version 0.24.8 changes how long `fast` and `auto` wait for a usable result, so its live latency still needs a fresh run.
+> The latency figures below were recorded with 0.23.0. Version 0.24.8 changes how long `fast` and `auto` wait for a usable result, so its live latency still needs a fresh run; 0.25.0 only updates DSH 0.4 compatibility.
 
 The short answer: Exa is a different architecture, not a faster RRF loop. This
 plugin can borrow tail-tolerance and source-specific facts, but copying Exa's

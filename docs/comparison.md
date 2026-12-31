@@ -6,7 +6,7 @@ whether a provider answers at all, how long it takes, how many distinct domains
 it returns, and whether a page on a known official domain appears in the top 8.
 The failures are part of the result.
 
-> The live comparison below used 0.23.0. Version 0.24.8 changes when a search can finish and which official or arXiv results qualify. Its live latency and success rate still need a fresh run.
+> The live comparison below used 0.23.0. Version 0.24.8 changes when a search can finish and which official or arXiv results qualify. Version 0.25.0 only updates DSH 0.4 compatibility. Its live latency and success rate still need a fresh run.
 
 ## Method
 

@@ -1,6 +1,6 @@
 {
   "name": "@fffangchenghao/dsh-web-search",
-  "version": "0.24.8",
+  "version": "0.25.0",
   "description": "DSH bundle: key-free web search, page fetch and research for DeepSeek Harness; eight engines fused with RRF, 34 vertical sources, arXiv, Windows/macOS system-proxy support and a dependency-free MCP server.",
   "type": "module",
   "main": "lib/index.js",
@@ -80,10 +80,10 @@
     },
     "compatibility": {
       "dshReleases": {
-        "0.2.1-rc.2": "compatible"
+        "0.4.0-rc.2": "compatible"
       },
       "dshOperations": {
-        "0.2.1-rc.2": {
+        "0.4.0-rc.2": {
           "install": "passed",
           "start": "passed",
           "uninstall": "passed",
@@ -113,7 +113,7 @@
   },
   "engines": {
     "node": ">=22.18.0",
-    "dsh": ">=0.2.1-rc.2 <0.3.0"
+    "dsh": ">=0.4.0-rc.2 <0.5.0"
   },
   "bin": {
     "dsh-web-search-mcp": "mcp/server.mjs"

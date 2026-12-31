@@ -9,10 +9,10 @@
 
 <p align="center">
   <a href="https://www.npmjs.com/package/@fffangchenghao/dsh-web-search"><img src="https://img.shields.io/npm/v/@fffangchenghao/dsh-web-search.svg" alt="npm 版本"></a>
-  <img src="https://img.shields.io/badge/tests-754%20tests-brightgreen" alt="测试">
+  <img src="https://img.shields.io/badge/tests-756%20tests-brightgreen" alt="测试">
   <img src="https://img.shields.io/badge/engines-8%2C%20zero%20API%20key-brightgreen" alt="引擎">
   <img src="https://img.shields.io/badge/node-%3E%3D22.18-blue" alt="node">
-  <img src="https://img.shields.io/badge/dsh-%3E%3D0.2.1--rc.2%20%3C0.3.0-blueviolet" alt="dsh">
+  <img src="https://img.shields.io/badge/dsh-%3E%3D0.4.0--rc.2%20%3C0.5.0-blueviolet" alt="dsh">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="许可证"></a>
 </p>
 
@@ -27,7 +27,8 @@
 - **公开测量，也公开输的地方。** 30 条中英查询对比记录可用性、延迟、独立域名、官方域名命中与每一条失败；对比对象是免 key Firecrawl 和匿名 Exa。这里 Exa 更快，本插件返回的独立域名更多；两条对比路径都未使用 key。方法和原始结果在 [docs/comparison.md](docs/comparison.md)；Exa 架构差异、中文 3 秒预算和 Rust 官方源见 [延迟与官方源](docs/latency-and-sources.md)。
 - **抓取会承认失败。** 二进制文档和「200 但正文为空」会被明确拒绝（`SEARCH_UNSUPPORTED`、`SEARCH_EMPTY`），而不是当噪音返回；arXiv 的 PDF 链接是有意保留的例外，会改读 HTML 全文；direct → tunnel → render → extract 四级阶梯共享 25 秒预算，预算不足就不再起新的一级。预算是「每次请求」而不是「插件启动时」，这点有回归测试守着。
 - **Windows 是一等宿主。** 纯 ESM，没有原生扩展或安装脚本；会自动读取 Windows 的 Internet 设置代理，完整测试套件也在 `windows-latest` CI 上跑通。安装见[Windows 小节](#windows)。
-- **57 个测试文件、754 个用例**，`lib/` 产物入库，声明了 `engines.dsh` / `engines.node`，[SECURITY.md](SECURITY.md) 逐项列出插件会碰的进程、主机和文件。
+- **已适配 DSH 0.4.0-rc.2。** 插件通过 Cordis 动态注入等待可选的 `tools` 服务，因此即使 DSH 在工具注册表就绪前激活本插件，`web_tools` 也会正常注册；选中 `searchProvider: bing` / `fetchProvider: http-proxy` 后，宿主 `web_search`/`web_fetch` 同样可用。
+- **58 个测试文件、756 个用例**，`lib/` 产物入库，声明了 `engines.dsh` / `engines.node`，[SECURITY.md](SECURITY.md) 逐项列出插件会碰的进程、主机和文件。
 - **双语文档。** 本文件和 [English README](README.md) 同步维护。
 
 ![排序基线参数扫描](https://raw.githubusercontent.com/fangchenghao/dsh-web-search/main/docs/images/bench.png)
@@ -44,7 +45,7 @@ DSH 插件生态里的「联网搜索」已经很挤。下面是一张 2026-10-2
 | 免 key 路径 | 8 个引擎，全部免 key | ~30 个免费/付费引擎链 | 默认 5 个（seam、Exa、DDG、Bing、Jina） | Firecrawl + Keenable 免 key 默认 | 1 个 AnySearch 匿名 API |
 | 专门数据源 | 34 个（默认开 8 个） | 41 个 | 平台注册表，不是垂直源目录 | 网页 + X，无垂直源目录 | AnySearch 的垂直 API |
 | 面向模型的工具 | 1 个（`web_tools`，8 个 action）+ 4 个 MCP 工具 | ~10 个 | 2 个（`web_index` / `web_call`，20 个动作） | 原生搜索/抓取 + skill | 5 个 |
-| 测试 | 57 文件 / 754 用例，本地实测 | `package.json` 无测试脚本 | 774 单元 + 94 bench，自报 | 配了 Vitest，未公布数量 | 配了 Vitest，未公布数量 |
+| 测试 | 58 文件 / 756 用例，本地实测 | `package.json` 无测试脚本 | 774 单元 + 94 bench，自报 | 配了 Vitest，未公布数量 | 配了 Vitest，未公布数量 |
 | GitHub stars | 0 | 620 | 77 | 836 | 663 |
 | npm 近一月下载 | 1,087 | 52,436 | 6,420 | 43,151 | 9,251 |
 | npm 解包大小 | 1.2 MB | 0.70 MB | 3.05 MB | 0.51 MB | 0.27 MB |
@@ -54,7 +55,7 @@ DSH 插件生态里的「联网搜索」已经很挤。下面是一张 2026-10-2
 - **功能深度：中上。** `dsh-free-search` 引擎和垂直源更多；
   `dsh-web-search-pro` 的证据/排序管线和平台后端更深；`modsearch` 的跨宿主
   能力更强。
-- **工程质量与可验证性：接近第一梯队。** 754 个本地测试、可重放的排序基准、
+- **工程质量与可验证性：接近第一梯队。** 756 个本地测试、可重放的排序基准、
   明确的安全边界、只有 1 个运行时依赖，同时体积远小于 Playwright 重型方案。
 - **免 key + 官方源纠错：最强卖点。** Chrome、PostgreSQL、AI Act 的官方路径
   和 34 个垂直源，不是其他插件普遍具备的。
@@ -446,7 +447,7 @@ profile 更新器。插件本身从不 fork/exec `pnpm`；手动按钮只是请 
 
 ### 你需要什么
 
-- 一个带 `web` 服务的 DeepSeek Harness profile（0.2.1-rc.2 实测；兼容范围声明为 `>=0.2.1-rc.2 <0.3.0`，证据见 [docs/store-evidence.md](docs/store-evidence.md)）；
+- 一个带 `web` 服务的 DeepSeek Harness profile（0.4.0-rc.2 实测；兼容范围声明为 `>=0.4.0-rc.2 <0.5.0`，证据见 [docs/store-evidence.md](docs/store-evidence.md)）；
 - Node 22.18 以上（`engines` 声明为 `>=22.18.0`；源码用了 Node 原生的 TypeScript 类型擦除，CI 跑 Node 24）；
 - 能正常出网。没有梯子也能用，只是可用的引擎少一两个。
 - 可选：想读靠 JavaScript 渲染的页面，自己装 Playwright（见能力清单第 12 条）；不装不影响任何现有功能。

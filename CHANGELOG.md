@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.25.0
+
+DSH 0.4 compatibility update. No search or ranking behavior changed.
+
+### Fixed
+- **The bundle is now accepted by DSH 0.4.0-rc.2.** `engines.dsh` was
+  `>=0.2.1-rc.2 <0.3.0`, which DSH 0.4 refused with `incompatible-version`;
+  it is now `>=0.4.0-rc.2 <0.5.0`, and the compatibility record names
+  `0.4.0-rc.2`.
+- **Optional model tools register when DSH 0.4 activates the bundle before the
+  `tools` service is ready.** DSH 0.4's Cordis service lookup returns
+  `undefined` at that point and direct `ctx.tools` access throws without
+  `inject`, so `web_tools` used to be silently dropped. The plugin now defers
+  registration through `ctx.inject(['tools'], ...)`, while keeping the direct
+  lookup path for older hosts and tests.
+- Verified on the running DSH **0.4.0-rc.2**: headless `web_tools` (`engine_test`,
+  `search_many`, `advanced_search`, `read_page`, `research`), host `web_search`
+  and `web_fetch` with the plugin providers selected, the Plugins page and
+  Settings page, and the Settings **Test engines** bridge. Installation,
+  removal and re-installation were exercised in a disposable profile.
+
+**Test suite: 756 tests across 58 files** (755 pass, 1 skipped).
+
 ## 0.24.8
 
 - Web search applies the result blocklist and publication window to official and arXiv additions before cutting to the requested limit. Registry/arXiv batch and Chrome feed shortcuts honor deployment limits and fall back to normal search when no row qualifies.

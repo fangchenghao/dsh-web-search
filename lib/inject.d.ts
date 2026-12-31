@@ -55,6 +55,7 @@ export interface PluginManagerLike {
 }
 /** Services that may arrive through one `ctx.inject` callback. */
 export interface ServiceContext {
+    tools?: unknown;
     webServer?: WebServerLike;
     systemPrompt?: SystemPromptLike;
     pluginManager?: PluginManagerLike;
