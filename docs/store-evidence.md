@@ -31,9 +31,10 @@ not re-tested against this release.
   `~/.dsh` was not written to. Bundled pnpm 11.28.5 was used through the
   installed DSH CLI.
 - **Windows CI:** GitHub Actions `windows-latest`, Node 24. Install, typecheck,
-  the full test suite, build and the entry-point import all pass. The latest run
-  is linked from the README; the matrix also runs on macOS and Ubuntu. This is a
-  CI environment, not a claim about every Windows terminal or proxy client.
+  the full test suite, build and the entry-point import all pass. Run:
+  https://github.com/fangchenghao/dsh-web-search/actions/runs/52894216889
+  (the matrix also runs on macOS and Ubuntu). This is a CI environment, not a
+  claim about every Windows terminal or proxy client.
 
 ## install — passed
 
