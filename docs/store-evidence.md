@@ -70,8 +70,8 @@ range; the old `>=0.2.1-rc.2 <0.3.0` declaration was rejected by DSH 0.4.
    registry and output-schema validation.
 
 2. **Real DSH 0.4 web profile, disposable profile.** `dsh web --no-open --port 0`
-   served the browser UI. The Plugins page showed **Web Search v0.25.0** as
-   running, its Settings page rendered all configuration sections, and the
+   served the browser UI. The Plugins page showed **Web Search** as running, its Settings page
+   rendered all configuration sections, and the
    Settings **Test engines** button completed through the loopback bridge
    (`5 / 8` engines OK on that run). The page was loaded and inspected in
    headless Chrome with no plugin console errors.
